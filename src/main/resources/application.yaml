@@ -17,3 +17,15 @@ spring:
       naming:
         physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
     show-sql: true
+
+app:
+  updater:
+    enabled: true
+    repo-owner: IhebelTenorio
+    repo-name: fama-pos
+    asset-name: famapos.jar
+    install-dir: /opt/famapos
+    run-script: /opt/famapos/run.sh
+    backup-script: /opt/famapos/backup.sh
+    connect-timeout-seconds: 5
+    request-timeout-seconds: 10

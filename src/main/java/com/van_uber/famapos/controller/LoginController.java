@@ -13,8 +13,13 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 import net.rgielen.fxweaver.core.FxWeaver;
 import javafx.scene.Node;
-import com.van_uber.famapos.repository.OperatorRepository;
 import com.van_uber.famapos.domain.Operator;
+import com.van_uber.famapos.repository.OperatorRepository;
+import com.van_uber.famapos.service.UpdateService;
+import com.van_uber.famapos.service.UpdateService.UpdateInfo;
+import javafx.application.Platform;
+import javafx.stage.Modality;
+import net.rgielen.fxweaver.core.FxControllerAndView;
 import java.util.Optional;
 @Component
 @FxmlView("login.fxml")
@@ -31,12 +36,64 @@ public class LoginController {
     @FXML
     private Label errorLabel;
 
+    @FXML
+    private Label versionLabel;
+
     private final OperatorRepository operatorRepository;
+    private final UpdateService updateService;
 
     @Autowired
-    public LoginController(FxWeaver fxWeaver, OperatorRepository operatorRepository) {
+    public LoginController(FxWeaver fxWeaver, OperatorRepository operatorRepository, UpdateService updateService) {
         this.fxWeaver = fxWeaver;
         this.operatorRepository = operatorRepository;
+        this.updateService = updateService;
+    }
+
+    @FXML
+    public void initialize() {
+        if (versionLabel != null) {
+            versionLabel.setText("v" + UpdateService.stripLeadingV(updateService.getCurrentVersion()));
+        }
+
+        if (updateService.claimStartupCheck()) {
+            checkForUpdatesInBackground();
+        }
+    }
+
+    private void checkForUpdatesInBackground() {
+        Thread checker = new Thread(() -> {
+            Optional<UpdateInfo> updateOpt = updateService.checkForUpdate();
+            updateOpt.ifPresent(info -> Platform.runLater(() -> showUpdateModalIfStillOnLogin(info)));
+        }, "famapos-update-checker");
+        checker.setDaemon(true);
+        checker.start();
+    }
+
+    private void showUpdateModalIfStillOnLogin(UpdateInfo info) {
+        if (userField == null || userField.getScene() == null) {
+            return;
+        }
+        if (!(userField.getScene().getWindow() instanceof Stage ownerStage) || !ownerStage.isShowing()) {
+            return;
+        }
+        if (ownerStage.getScene() != userField.getScene()) {
+            return;
+        }
+
+        FxControllerAndView<UpdateModalController, Parent> controllerAndView =
+                fxWeaver.load(UpdateModalController.class);
+        Parent modalRoot = controllerAndView.getView().orElseThrow();
+        UpdateModalController modalController = controllerAndView.getController();
+
+        Stage modalStage = new Stage();
+        modalStage.setTitle("Actualización disponible - FaMa POS");
+        modalStage.initOwner(ownerStage);
+        modalStage.initModality(Modality.WINDOW_MODAL);
+        modalStage.setResizable(false);
+        modalStage.setScene(new Scene(modalRoot));
+
+        modalController.initData(info, modalStage);
+        modalStage.show();
     }
 
     @FXML

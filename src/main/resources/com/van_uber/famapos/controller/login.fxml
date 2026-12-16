@@ -38,6 +38,11 @@
             </VBox>
         </VBox>
 
+        <Label fx:id="versionLabel"
+               AnchorPane.bottomAnchor="16.0"
+               AnchorPane.leftAnchor="20.0"
+               styleClass="version-label"/>
+
         <VBox AnchorPane.bottomAnchor="20.0" AnchorPane.rightAnchor="20.0" alignment="CENTER">
             <ImageView fitWidth="120" preserveRatio="true">
                 <image>

@@ -78,3 +78,31 @@ Para que el cajero no tenga que hacer nada al llegar en la mañana:
 1. En el menú de Linux Mint, ve a **"Ventana de inicio de sesión" (Login Window)** y activa **"Inicio de sesión automático"** para el usuario.
 2. Abre **"Aplicaciones al inicio" (Startup Applications)**, haz clic en **+ > Aplicación personalizada**, y selecciona `FaMa POS` (`/opt/famapos/run.sh`).
 3. Al encender la PC, el sistema iniciará sesión solo y abrirá FaMa POS directamente.
+
+---
+
+## Paso 6: Publicar Actualizaciones Automáticas (Sin Terminal para el Cajero)
+
+FaMa POS verifica automáticamente en segundo plano si existe una nueva versión en **GitHub Releases** al abrir la pantalla de inicio de sesión.
+
+### Cómo publicar una nueva versión (desde tu computadora de desarrollo)
+1. Asegúrate de tener tus cambios en `main`:
+   ```bash
+   git push origin main
+   ```
+2. Crea y sube un tag con el formato `vX.Y.Z`:
+   ```bash
+   git tag v1.0.0
+   git push origin v1.0.0
+   ```
+3. GitHub Actions (`.github/workflows/release.yml`) compilará automáticamente `famapos.jar`, generará su suma `famapos.jar.sha256` y creará el Release en GitHub en ~2 minutos.
+
+### Qué verá el usuario en la farmacia
+- Al abrir FaMa POS, si hay conexión a internet y existe una versión más reciente, aparecerá una **ventana emergente** en el Login con las novedades y los botones **Actualizar ahora** / **Más tarde**.
+- Al hacer clic en **Actualizar ahora**, la app respalda la base de datos, descarga el nuevo `.jar` mostrando una barra de progreso, verifica su `SHA-256`, guarda la versión anterior en `/opt/famapos/famapos.jar.bak` y **se reinicia sola ya actualizada** (sin abrir terminal).
+- Si no hay internet, la verificación se omite silenciosamente y el sistema funciona con normalidad.
+
+### Cómo revertir en caso de emergencia (por SSH)
+```bash
+mv /opt/famapos/famapos.jar.bak /opt/famapos/famapos.jar
+```

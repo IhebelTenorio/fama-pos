@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.van_uber.famapos.controller.UpdateModalController"
+      stylesheets="@main.css"
+      styleClass="update-modal-root"
+      spacing="16"
+      prefWidth="540">
+    <padding>
+        <Insets top="24" right="28" bottom="24" left="28"/>
+    </padding>
+
+    <VBox spacing="6">
+        <Label fx:id="titleLabel" text="Nueva actualización disponible" styleClass="update-modal-title"/>
+        <Label fx:id="versionSummaryLabel" text="Versión actual → Nueva versión" styleClass="update-modal-subtitle" wrapText="true"/>
+    </VBox>
+
+    <VBox spacing="6">
+        <Label text="Novedades de esta versión:" styleClass="update-modal-section-label"/>
+        <TextArea fx:id="notesArea"
+                  editable="false"
+                  wrapText="true"
+                  prefHeight="150"
+                  focusTraversable="false"
+                  styleClass="update-notes-area"/>
+    </VBox>
+
+    <VBox fx:id="progressBox" spacing="8" visible="false" managed="false">
+        <Label fx:id="statusLabel" text="Preparando actualización..." styleClass="update-status-label" wrapText="true"/>
+        <ProgressBar fx:id="progressBar" progress="-1.0" maxWidth="Infinity" prefHeight="18" styleClass="update-progress-bar"/>
+    </VBox>
+
+    <Label fx:id="errorLabel" styleClass="update-error-label" wrapText="true" visible="false" managed="false"/>
+
+    <HBox alignment="CENTER_RIGHT" spacing="12">
+        <Button fx:id="laterButton" text="Más tarde" onAction="#handleLater" styleClass="update-secondary-button"/>
+        <Button fx:id="updateButton" text="Actualizar ahora" onAction="#handleUpdate" styleClass="update-primary-button"/>
+    </HBox>
+</VBox>

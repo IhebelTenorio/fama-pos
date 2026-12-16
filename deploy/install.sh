@@ -32,11 +32,17 @@ echo "[2/6] Copiando binarios y recursos..."
 cp "$SCRIPT_DIR/run.sh" "$APP_DIR/run.sh"
 cp "$SCRIPT_DIR/backup.sh" "$APP_DIR/backup.sh"
 
-# Copiar JAR compilado si existe
-if [ -f "$SCRIPT_DIR/../target/famapos-0.0.1-SNAPSHOT.jar" ]; then
-    cp "$SCRIPT_DIR/../target/famapos-0.0.1-SNAPSHOT.jar" "$APP_DIR/famapos.jar"
+# Copiar JAR compilado si existe (soporta cualquier versión generada en target/)
+BUILT_JAR=$(find "$SCRIPT_DIR/../target" -maxdepth 1 -type f -name "famapos-*.jar" ! -name "*.original" 2>/dev/null | head -n 1 || true)
+if [ -n "$BUILT_JAR" ] && [ -f "$BUILT_JAR" ]; then
+    cp "$BUILT_JAR" "$APP_DIR/famapos.jar"
 elif [ -f "$SCRIPT_DIR/famapos.jar" ]; then
     cp "$SCRIPT_DIR/famapos.jar" "$APP_DIR/famapos.jar"
+fi
+
+# Conservar configuración externa de la farmacia (si no existe, crear una copia inicial)
+if [ ! -f "$APP_DIR/application.yaml" ] && [ -f "$SCRIPT_DIR/../src/main/resources/application.yaml" ]; then
+    cp "$SCRIPT_DIR/../src/main/resources/application.yaml" "$APP_DIR/application.yaml"
 fi
 
 # Copiar logotipo

@@ -1,0 +1,55 @@
+name: Publicar Release de FaMa POS
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'maven'
+
+      - name: Sincronizar versión del POM con el tag de Git
+        run: |
+          TAG_NAME="${GITHUB_REF_NAME}"
+          VERSION="${TAG_NAME#v}"
+          chmod +x ./mvnw
+          ./mvnw versions:set -DnewVersion="${VERSION}" -DgenerateBackupPoms=false
+          echo "APP_VERSION=${VERSION}" >> "$GITHUB_ENV"
+
+      - name: Ejecutar pruebas unitarias del updater
+        run: ./mvnw test -Dtest=UpdateServiceTest
+
+      - name: Compilar JAR ejecutable
+        run: ./mvnw clean package -DskipTests
+
+      - name: Preparar artefactos y suma SHA-256
+        run: |
+          mkdir -p dist
+          cp "target/famapos-${APP_VERSION}.jar" dist/famapos.jar
+          (cd dist && sha256sum famapos.jar > famapos.jar.sha256)
+          ls -lh dist/
+          cat dist/famapos.jar.sha256
+
+      - name: Publicar GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            dist/famapos.jar \
+            dist/famapos.jar.sha256 \
+            --title "FaMa POS ${GITHUB_REF_NAME}" \
+            --generate-notes
