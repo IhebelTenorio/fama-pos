@@ -2,7 +2,7 @@ spring:
   application:
     name: famapos
   datasource:
-    url: jdbc:postgresql://localhost:5433/famapos
+    url: jdbc:postgresql://localhost:5432/famapos
     username: famapos_admin
     password: Laud9
     driver-class-name: org.postgresql.Driver

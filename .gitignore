@@ -31,8 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
-
-
+.idea/
 
 # Ignorar registros de tiempos de Maven
 .mvn/timing.properties

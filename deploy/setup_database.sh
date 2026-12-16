@@ -8,7 +8,7 @@ set -e
 DB_NAME="famapos"
 DB_USER="famapos_admin"
 DB_PASS="Laud9"
-DB_PORT="5433" # Cambiar a 5432 si en la máquina destino corre en el puerto estándar
+DB_PORT="5432" # Cambiar a 5432 si en la máquina destino corre en el puerto estándar
 
 echo "Configurando PostgreSQL para FaMa POS..."
 
